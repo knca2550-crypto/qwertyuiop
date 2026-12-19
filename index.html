@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExamLab Pro — ระบบเตรียมสอบและอ่านหนังสือครบวงจร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:
+    radial-gradient(circle at 12% 10%, rgba(255,182,213,.45), transparent 36%),
+    radial-gradient(circle at 88% 85%, rgba(255,158,200,.38), transparent 40%),
+    linear-gradient(rgba(255,120,175,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,120,175,.07) 1px, transparent 1px),
+    #fff7fb;
+  --bg-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px, 100% 100%;
+  --surface: rgba(255,255,255,.94);
+  --surface-2: #ffeaf3;
+  --text: #3a1f2d;
+  --muted: #8c5f76;
+  --line: rgba(255,105,165,.28);
+  --accent: #ff5fa2;
+  --accent-2: #ff9bc5;
+  --accent-grad: linear-gradient(135deg,#ff5fa2 0%,#ff8ec2 100%);
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --shadow: 0 10px 26px rgba(255,95,162,.16), 4px 4px 0 rgba(255,160,200,.28);
+  --radius: 22px;
+}
+body.dark{
+  --bg: linear-gradient(135deg,#1d1017 0%,#2b1521 55%,#180d13 100%);
+  --bg-size: 100% 100%;
+  --surface: rgba(45,24,35,.92);
+  --surface-2: #381c2b;
+  --text: #fff0f6;
+  --muted: #d4a8be;
+  --line: rgba(255,135,185,.28);
+  --shadow: 0 14px 36px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;font-family:"Noto Sans Thai","Inter",system-ui,sans-serif;color:var(--text);background:var(--bg);background-size:var(--bg-size);background-attachment:fixed}
+button,input,select,textarea{font-family:inherit;color:inherit}
+
+/* Top Nav */
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(255,245,250,.82);border-bottom:2px dashed var(--line)}
+body.dark .topbar{background:rgba(28,15,22,.82)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;cursor:pointer}
+.brand-badge{width:38px;height:38px;border-radius:14px;background:var(--accent-grad);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 6px 16px rgba(255,95,162,.35);transform:rotate(-4deg)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{border:1px solid transparent;background:transparent;padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;transition:.18s}
+.nav button:hover{background:var(--surface-2);color:var(--accent);border-color:var(--line)}
+.nav button.active{background:var(--accent-grad);color:#fff;box-shadow:0 6px 14px rgba(255,95,162,.3)}
+.pomo-pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-size:13px;font-weight:700;box-shadow:2px 2px 0 rgba(255,150,195,.28)}
+.user-pill{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 12px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--accent)}
+
+/* Auth Screen */
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.auth-card{width:100%;max-width:420px;background:var(--surface);border:2px solid #fff;outline:1.5px solid var(--line);border-radius:26px;padding:28px 24px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+body.dark .auth-card{border-color:rgba(255,140,190,.18);outline:none}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:var(--surface-2);border-radius:999px;margin:18px 0}
+.auth-tab{border:0;background:transparent;padding:9px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;transition:.16s}
+.auth-tab.active{background:var(--accent-grad);color:#fff;box-shadow:0 6px 14px rgba(255,95,162,.28)}
+.auth-err{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.3);padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px}
+body.dark .auth-err{color:#fca5a5}
+.label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* Scrapbook Hero Banner */
+.y2k-hero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:22px 24px;margin-bottom:20px;border-radius:26px;background:var(--surface);border:2px solid #fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.y2k-stickers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.stk{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--accent);color:#fff;box-shadow:2px 2px 0 rgba(58,31,45,.12);transform:rotate(-2deg)}
+.stk.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent);transform:rotate(1.5deg)}
+.stk.soft{background:var(--surface-2);color:var(--accent);transform:rotate(-1deg)}
+
+/* Cards */
+.card{background:var(--surface);border:2px solid #fff;outline:1.5px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+body.dark .card{border-color:rgba(255,140,190,.18);outline:none}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--surface);border:2px solid #fff;outline:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);position:relative}
+body.dark .stat{border-color:rgba(255,140,190,.18);outline:none}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700}
+.stat .v{font-size:28px;font-weight:800;margin-top:4px;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Buttons & Inputs */
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--text);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.primary{background:var(--accent-grad);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(255,95,162,.32)}
+.btn.soft{background:var(--surface-2);color:var(--accent);border-color:var(--line)}
+.btn.small{padding:7px 12px;font-size:12.5px;border-radius:999px}
+.input,.select,.textarea{width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:14px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,95,162,.16)}
+.textarea{min-height:140px;resize:vertical;line-height:1.6}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;background:var(--surface-2);color:var(--accent);border:1px solid var(--line)}
+.tiny{font-size:12px;color:var(--muted)}
+
+/* Quiz */
+.choice{width:100%;text-align:left;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;transition:.15s}
+.choice:hover{border-color:var(--accent);background:var(--surface-2)}
+.choice.sel{border-color:var(--accent);background:var(--surface-2);box-shadow:0 0 0 3px rgba(255,95,162,.16)}
+.badge{min-width:26px;height:26px;border-radius:8px;background:var(--surface-2);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+.palette{display:flex;flex-wrap:wrap;gap:6px}
+.pdot{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:700;cursor:pointer}
+.pdot.ans{background:var(--accent-grad);color:#fff;border-color:transparent}
+.pdot.flag{outline:2px solid var(--warn)}
+.pdot.cur{transform:scale(1.08);box-shadow:0 0 0 3px rgba(255,95,162,.25)}
+
+/* Sheet */
+.sheet-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.sheet-a{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.6}
+
+/* Flashcard */
+.flash-box{min-height:240px;display:grid;place-items:center;text-align:center;padding:30px;cursor:pointer;border:2px dashed var(--line);border-radius:20px;background:var(--surface)}
+
+/* Reader */
+.paper-white{background:#ffffff;color:#222}
+.paper-sepia{background:#fbf3e4;color:#3d2f1f}
+.paper-dark{background:#1b1318;color:#f5e9ed}
+
+/* Toast */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#2a1820;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 12px 24px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Flight Pass */
+.fp-pass{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fp-main{padding:20px 22px}
+.fp-stub{padding:20px 22px;border-left:2px dashed var(--line);text-align:right;display:flex;flex-direction:column;justify-content:center;min-width:155px}
+.fp-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:4px;font-weight:700}
+.fp-route{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.fp-code{font-size:34px;font-weight:800;letter-spacing:.02em;line-height:1}
+.fp-city{font-size:12px;opacity:.7;margin-top:4px}
+.fp-line{flex:1;height:1px;background:var(--line);position:relative;min-width:30px}
+.fp-line svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:var(--surface);padding:0 4px;fill:var(--accent)}
+.fp-time{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.fp-status{font-size:12px;margin-top:6px;opacity:.75}
+.fp-bar{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:14px}
+.fp-bar i{display:block;height:100%;background:var(--accent-grad);transition:width 1s linear}
+.fp-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:16px}
+.fp-meta>div{flex:1;min-width:120px}
+.fp-stamps{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fp-stamp{border:1.5px solid var(--accent);color:var(--accent);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.05em;transform:rotate(-2deg)}
+.fp-empty{font-size:13px;opacity:.6}
+
+@media(max-width:640px){
+  .fp-pass{grid-template-columns:1fr}
+  .fp-stub{border-left:0;border-top:2px dashed var(--line);text-align:left}
+  h1{font-size:23px}
+}
+@media print{
+  .topbar,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.sheet-card{box-shadow:none;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar" style="display:none">
+  <div class="topbar-in">
+    <div class="brand" onclick="go('home')">
+      <div class="brand-badge">E</div>
+      <div>ExamLab <span style="color:var(--accent)">Pro</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="row">
+      <div class="pomo-pill">
+        <span id="pomo-clock">25:00</span>
+        <button class="btn small soft" style="padding:3px 8px" onclick="togglePomo()" id="pomo-btn">เริ่ม</button>
+        <button class="btn small" style="padding:3px 8px" onclick="resetPomo()">↺</button>
+      </div>
+      <div class="user-pill">
+        <span id="user-display">👤</span>
+        <button class="btn small" style="padding:3px 8px;border:0;background:var(--surface)" onclick="logout()" title="ออกจากระบบ">ออก</button>
+      </div>
+      <button class="btn small" onclick="toggleDark()" title="สลับโหมดมืด">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div id="app"></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDwarsJikP412dYzetK6kMhbMxtY8jwj_U",
+  authDomain: "hayday-d93af.firebaseapp.com",
+  projectId: "hayday-d93af",
+  storageBucket: "hayday-d93af.firebasestorage.app",
+  messagingSenderId: "681485399576",
+  appId: "1:681485399576:web:cdf467c0f008d37311f56d",
+  measurementId: "G-7MHJPTQVX2"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const firestore = getFirestore(fbApp);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const LETTERS = ["ก","ข","ค","ง"];
+const DATA_PREFIX = "examlab_pro_v4_";
+
+/* ---------- Auth State ---------- */
+let authMode = "login";
+let authErr = "";
+let authLoading = false;
+let currentUser = null; // { uid, email, name }
+
+function dbKey(){
+  return currentUser ? DATA_PREFIX + currentUser.uid : DATA_PREFIX + "guest";
+}
+
+function authPage(){
+  return `
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div style="text-align:center">
+          <div class="brand-badge" style="margin:0 auto 12px;width:52px;height:52px;font-size:24px;border-radius:18px">E</div>
+          <h1 style="margin:0">ExamLab <span style="color:var(--accent)">Pro</span></h1>
+          <p class="sub" style="margin:4px 0 0">เข้าสู่ระบบด้วย Firebase เพื่อซิงก์คะแนนและตารางอ่าน</p>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab ${authMode==="login"?"active":""}" onclick="authMode='login';authErr='';render()">เข้าสู่ระบบ</button>
+          <button class="auth-tab ${authMode==="register"?"active":""}" onclick="authMode='register';authErr='';render()">สมัครสมาชิก</button>
+        </div>
+        ${authErr ? `<div class="auth-err">${esc(authErr)}</div>` : ""}
+        <form class="stack" onsubmit="handleAuth(event)">
+          ${authMode==="register" ? `
+            <div>
+              <label class="label">ชื่อที่แสดง</label>
+              <input id="auth-name" class="input" placeholder="เช่น น้องมายด์" required />
+            </div>` : ""}
+          <div>
+            <label class="label">อีเมล (Email)</label>
+            <input id="auth-email" type="email" class="input" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div>
+            <label class="label">รหัสผ่าน</label>
+            <input id="auth-pass" type="password" class="input" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="current-password" required />
+          </div>
+          <button class="btn primary" type="submit" style="width:100%;margin-top:6px;padding:12px" ${authLoading?"disabled":""}>
+            ${authLoading ? "กำลังดำเนินการ..." : (authMode==="login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก")}
+          </button>
+        </form>
+        <div style="text-align:center;margin-top:16px">
+          <span class="tiny">Project: hayday-d93af · Firebase Auth & Firestore</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function handleAuth(e){
+  e.preventDefault();
+  if(authLoading) return;
+  const email = ($("#auth-email").value || "").trim();
+  const password = $("#auth-pass").value || "";
+  authErr = "";
+  authLoading = true;
+  render();
+
+  try{
+    if(authMode === "register"){
+      const name = ($("#auth-name").value || "").trim() || email.split("@")[0];
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: name });
+      currentUser = { uid: cred.user.uid, email: cred.user.email, name };
+      toast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ ${name}`);
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      currentUser = { uid: cred.user.uid, email: cred.user.email, name: cred.user.displayName || email.split("@")[0] };
+      toast(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ${currentUser.name}`);
+    }
+    route = "home";
+  }catch(err){
+    const code = err?.code || "";
+    if(code === "auth/email-already-in-use") authErr = "อีเมลนี้ถูกใช้งานแล้ว";
+    else if(code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") authErr = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+    else if(code === "auth/weak-password") authErr = "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร";
+    else if(code === "auth/invalid-email") authErr = "รูปแบบอีเมลไม่ถูกต้อง";
+    else authErr = err?.message || "เกิดข้อผิดพลาดในการยืนยันตัวตน";
+  }finally{
+    authLoading = false;
+    render();
+  }
+}
+
+async function logout(){
+  if(db.pomo.running){
+    db.pomo.running = false;
+    db.flight.active = false;
+    save();
+  }
+  await signOut(auth);
+  currentUser = null;
+  quiz = null;
+  authMode = "login";
+  authErr = "";
+  toast("ออกจากระบบเรียบร้อยแล้ว");
+  render();
+}
+
+/* ---------- Airports & Seed Data ---------- */
+const AIRPORTS = {
+  CNX:{name:"เชียงใหม่",x:535,y:170,lat:18.7668,lon:98.9626},
+  BKK:{name:"กรุงเทพฯ",x:555,y:215,lat:13.6811,lon:100.7473},
+  CEI:{name:"เชียงราย",x:548,y:145,lat:19.9523,lon:99.8829},
+  HKT:{name:"ภูเก็ต",x:525,y:265,lat:8.1132,lon:98.3169},
+  NRT:{name:"โตเกียว",x:710,y:135,lat:35.7720,lon:140.3929},
+  ICN:{name:"โซล",x:660,y:128,lat:37.4602,lon:126.4407},
+  SIN:{name:"สิงคโปร์",x:560,y:285,lat:1.3644,lon:103.9915},
+  LHR:{name:"ลอนดอน",x:285,y:95,lat:51.4700,lon:-0.4543},
+  CDG:{name:"ปารีส",x:305,y:115,lat:49.0097,lon:2.5479},
+  JFK:{name:"นิวยอร์ก",x:145,y:125,lat:40.6413,lon:-73.7781}
+};
+const PLANE_D = "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
+
+function makeMicro60Set(){
+  const raw = [
+    ["แบคทีเรีย","เชื้อแบคทีเรียแกรมบวกชนิดใดมีลักษณะการเรียงตัวใต้กล้องจุลทรรศน์เป็นกระจุกคล้ายพวงองุ่น?",["Streptococcus pyogenes","Staphylococcus aureus","Streptococcus pneumoniae","Bacillus cereus"],1,"Staphylococcus เป็นแบคทีเรียแกรมบวกทรงกลมที่รวมตัวเป็นกระจุกคล้ายพวงองุ่น"],
+    ["แบคทีเรีย","ผู้ป่วยรับประทานข้าวผัดค้างคืนแล้วอาเจียนรุนแรงภายใน 1–5 ชั่วโมง เกิดจากสารพิษใดของเชื้อใด?",["Erythrogenic toxin จาก S. pyogenes","Cereulide toxin จาก Bacillus cereus","Botulinum toxin จาก Clostridium botulinum","Enterotoxin จาก Staphylococcus aureus"],1,"Emetic type เกิดจากสารพิษ Cereulide ที่ทนความร้อนของ Bacillus cereus"],
+    ["แบคทีเรีย","เชื้อแบคทีเรียชนิดใดสร้างไบโอฟิล์ม (Biofilm) ยึดเกาะสายสวนปัสสาวะและข้อต่อเทียม?",["Staphylococcus aureus","Staphylococcus epidermidis","Streptococcus pyogenes","Escherichia coli"],1,"S. epidermidis สร้าง Biofilm ยึดเกาะวัสดุทางการแพทย์ได้ดี"],
+    ["แบคทีเรีย","ผื่นบวมแดงเข้มขอบแผลยกนูนชัดเจน (Erysipelas / ไฟลามทุ่ง) เกิดจากเชื้อใด?",["Streptococcus pyogenes","Staphylococcus aureus","Pseudomonas aeruginosa","Clostridium perfringens"],0,"S. pyogenes ก่อโรคไฟลามทุ่งในชั้นผิวหนังแท้ ขอบยกนูนชัดเจน"],
+    ["แบคทีเรีย","ผื่นสากคล้ายกระดาษทรายร่วมกับ Strawberry tongue ในโรคไข้อีดำอีแดงเกิดจากสารพิษใด?",["Enterotoxin","Erythrogenic toxin","Exfoliatin toxin","Tetanospasmin"],1,"Erythrogenic toxin จาก S. pyogenes ทำให้เกิด Scarlet fever"],
+    ["แบคทีเรีย","ภาวะแทรกซ้อน Autoimmune หลังติดเชื้อ S. pyogenes ที่ทำลายลิ้นหัวใจและข้อต่อคือ?",["APSGN","Acute Rheumatic Fever (ไข้รูมาติก)","Toxic Shock Syndrome","Necrotizing Fasciitis"],1,"ไข้รูมาติกเกิดจากแอนติบอดีทำลายเนื้อเยื่อหัวใจ ข้อต่อ และประสาท"],
+    ["แบคทีเรีย","แบคทีเรียแกรมบวกกลมคู่ (Diplococci) มีแคปซูล เป็นสาเหตุหลักของปอดอักเสบชุมชนคือ?",["Streptococcus pyogenes","Streptococcus pneumoniae","Streptococcus suis","Neisseria meningitidis"],1,"S. pneumoniae เป็น Diplococci มีแคปซูล ก่อโรคปอดบวมอันดับหนึ่ง"],
+    ["แบคทีเรีย","ผู้ป่วยเยื่อหุ้มสมองอักเสบและหูดับถาวรหลังกินลาบเลือดหมูดิบเกิดจากเชื้อใด?",["Streptococcus pyogenes","Bacillus cereus","Streptococcus suis","Leptospira interrogans"],2,"S. suis ติดต่อจากหมูดิบ ลุกลามทำลายประสาทหู"],
+    ["แบคทีเรีย","สารพิษ Tetanospasmin ของ Clostridium tetani ทำให้เกิดอาการสำคัญอย่างไร?",["ถ่ายเป็นน้ำคล้ายน้ำซาวข้าว","ขากรรไกรแข็ง ชักเกร็งทั่วร่างกาย (บาดทะยัก)","ผื่นลอกตามผิวหนัง","แผลริมแข็งกดไม่เจ็บ"],1,"Tetanospasmin ยับยั้งรอยประสานประสาททำให้เกร็งขากรรไกรและชัก"],
+    ["แบคทีเรีย","ความแตกต่างชัดเจนระหว่างสกุล Bacillus และ Clostridium คือ?",["Bacillus ต้องการอากาศ แต่ Clostridium ไม่ต้องการอากาศ","Bacillus ไม่สร้างสปอร์","Bacillus ติดสีแกรมลบ","Bacillus รูปกลม"],0,"Bacillus เป็น Aerobic ส่วน Clostridium เป็น Obligate anaerobe"],
+    ["แบคทีเรีย","การติดเชื้อ Clostridium botulinum มักเกิดจากการรับประทานอาหารประเภทใด?",["อาหารทะเลสดดิบ","อาหารกระป๋องประเภทกรดต่ำ","ข้าวผัดค้างคืน","นมพาสเจอร์ไรส์"],1,"สปอร์ของ C. botulinum เจริญในอาหารกระป๋องกรดต่ำที่ฆ่าเชื้อไม่สมบูรณ์"],
+    ["แบคทีเรีย","แบคทีเรียแกรมลบกลมคู่คล้ายเมล็ดกาแฟ ชอบ CO2 สูง คือสกุลใด?",["Streptococcus","Neisseria","Escherichia","Pseudomonas"],1,"Neisseria เป็น Coffee bean diplococci และเป็น Capnophilic"],
+    ["แบคทีเรีย","โครงสร้างใดของ Neisseria gonorrhoeae ที่ใช้ยึดเกาะเยื่อบุทางเดินปัสสาวะ?",["พิไล (Pili) และโปรตีนเยื่อหุ้มเซลล์","แฟลกเจลลา","สปอร์","ไบโอฟิล์ม"],0,"N. gonorrhoeae ใช้ Pili ยึดเกาะเซลล์เยื่อบุ"],
+    ["แบคทีเรีย","ทารกแรกเกิดติดเชื้อ N. gonorrhoeae จากช่องคลอดมารดาจะเกิดพยาธิสภาพที่อวัยวะใด?",["ปอดอักเสบ","ดวงตาอักเสบติดเชื้อ (Ophthalmia neonatorum)","ตับอักเสบ","กระดูกอักเสบ"],1,"ก่อโรคตาอักเสบในทารกแรกเกิด (Ophthalmia neonatorum)"],
+    ["แบคทีเรีย","แบคทีเรียประจำถิ่นในลำไส้ที่นิยมใช้เป็นดัชนีวัดการปนเปื้อนอุจจาระในน้ำคือ?",["Salmonella typhi","Escherichia coli","Shigella dysenteriae","Vibrio cholerae"],1,"E. coli ใช้เป็น Indicator organism"],
+    ["แบคทีเรีย","สาเหตุการติดเชื้อทางเดินปัสสาวะ (UTI) ในผู้หญิงส่วนใหญ่ (~90%) เกิดจากเชื้อใด?",["Escherichia coli","Proteus vulgaris","Pseudomonas aeruginosa","Staphylococcus saprophyticus"],0,"E. coli จากลำไส้เป็นสาเหตุหลักของ UTI"],
+    ["แบคทีเรีย","แบคทีเรียท่อนโค้งคล้ายลูกน้ำ ก่อโรคถ่ายเป็นน้ำคล้ายน้ำซาวข้าวคือ?",["Salmonella typhi","Vibrio cholerae","Shigella sonnei","Yersinia enterocolitica"],1,"V. cholerae (อหิวาตกโรค) รูปร่าง Comma-shaped"],
+    ["แบคทีเรีย","โรคบิดไม่มีตัว อุจจาระมีมูกเลือดและปวดเบ่ง (Tenesmus) เกิดจากสกุลใด?",["Salmonella","Shigella","Yersinia","Klebsiella"],1,"Shigella ทำลายเยื่อบุลำไส้ใหญ่เกิดบิดไม่มีตัว"],
+    ["แบคทีเรีย","เชื้อ Salmonella typhi เป็นสาเหตุของโรคใด?",["กาฬโรค","ไข้ไทฟอยด์ (Typhoid fever)","ฉี่หนู","บาดทะยัก"],1,"S. typhi ก่อโรค Typhoid / Enteric fever"],
+    ["แบคทีเรีย","แบคทีเรียใดทำให้เด็กปวดท้องน้อยด้านขวาคล้ายไส้ติ่งอักเสบ (Pseudoappendicitis)?",["Yersinia pestis","Yersinia enterocolitica","Escherichia coli","Proteus mirabilis"],1,"Y. enterocolitica ทำให้ต่อมน้ำเหลืองในช่องท้องอักเสบ"],
+    ["แบคทีเรีย","โรคกาฬโรค (Yersinia pestis) มีแหล่งกักเก็บเชื้อและพาหะนำโรคคือ?",["สุกร / เลือดดิบ","สัตว์ฟันแทะ (หนู) / หมัดหนู","นกพิราบ / มูลนก","สุนัข / เห็บ"],1,"หนูเป็นรังโรคและหมัดหนูเป็นพาหะ"],
+    ["แบคทีเรีย","โครงสร้างเด่นของ Klebsiella pneumoniae ที่ช่วยป้องกันการกลืนกินคือ?",["พิไลใหญ่","แคปซูลขนาดใหญ่ (Large capsule)","สปอร์","แฟลกเจลลา"],1,"แคปซูลขนาดใหญ่ป้องกัน Phagocytosis"],
+    ["แบคทีเรีย","Proteus เคลื่อนที่แผ่ขยาย (Swarming phenomenon) ได้เพราะมีโครงสร้างใด?",["แคปซูลหนา","แฟลกเจลลารอบตัว (Peritrichous flagella)","พิไล","เอนโดสปอร์"],1,"Peritrichous flagella ทำให้แผ่ขยายบนอาหารเลี้ยงเชื้อ"],
+    ["แบคทีเรีย","Pseudomonas aeruginosa สร้างสารสีใดที่ละลายน้ำได้?",["สีเหลืองทอง","สีเขียว / สีน้ำเงิน","สีดำ","สีชมพู"],1,"สร้าง Pyocyanin/Pyoverdine สีเขียว–น้ำเงิน"],
+    ["แบคทีเรีย","จุลชีพใดเล็กที่สุด ไม่มีผนังเซลล์ จึงไม่ติดสีแกรม?",["Rickettsia","Mycoplasma","Chlamydia","Spirochete"],1,"Mycoplasma ไม่มีผนังเซลล์ รูปร่างไม่แน่นอน"],
+    ["แบคทีเรีย","แบคทีเรียกลุ่ม Obligate Intracellular Bacteria คือข้อใด?",["Mycoplasma และ Spirochete","Rickettsia และ Chlamydia","Staphylococcus และ Streptococcus","Bacillus และ Clostridium"],1,"ต้องเพิ่มจำนวนภายในเซลล์โฮสต์เท่านั้น"],
+    ["แบคทีเรีย","ระยะติดเชื้อนอกเซลล์ของ Chlamydia คือ?",["Elementary Body (EB)","Reticulate Body (RB)","Endospore","Chlamydospore"],0,"EB เป็นระยะติดเชื้อ ทนทานนอกเซลล์"],
+    ["แบคทีเรีย","โรค Scrub typhus ที่มีแผล Eschar เกิดจากแมลงชนิดใดกัด?",["หมัดหนู","ไรอ่อน (Chigger mite)","เหา","เห็บ"],1,"ไรอ่อนเป็นพาหะนำเชื้อ Orientia tsutsugamushi"],
+    ["แบคทีเรีย","Spirochetes เคลื่อนที่ได้ด้วยโครงสร้างภายในใด?",["Flagella นอกเซลล์","Periplasmic flagella (Endoflagella)","Pili","Pseudopodia"],1,"Endoflagella พันอยู่ภายในเยื่อหุ้มเซลล์"],
+    ["แบคทีเรีย","ซิฟิลิสระยะที่ 1 (Primary) มีรอยโรคจำเพาะคือ?",["ผื่นฝ่ามือฝ่าเท้า","แผลริมแข็ง (Hard chancre) กดไม่เจ็บ","แผลกัมมา","ตาฝ่ออัมพาต"],1,"Hard chancre ขอบนูน สะอาด กดไม่เจ็บ"],
+    ["แบคทีเรีย","ซิฟิลิสระยะใดที่แพร่เชื้อได้มากที่สุดและพบผื่นฝ่ามือฝ่าเท้า?",["Primary","Secondary syphilis","Latent","Tertiary"],1,"Secondary syphilis มีผื่น Maculopapular rash"],
+    ["แบคทีเรีย","แผลกัมมา (Gumma) และหลอดเลือดแดงใหญ่โป่งพองพบในซิฟิลิสระยะใด?",["Primary","Secondary","Latent","Tertiary syphilis"],3,"ระยะที่ 3 ทำลายอวัยวะภายในและหลอดเลือด"],
+    ["แบคทีเรีย","Treponema pallidum spp. endemicum ติดต่อต่างจากซิฟิลิสทั่วไปอย่างไร?",["ผ่านแมลงวัน","ไม่ติดต่อทางเพศสัมพันธ์ (สัมผัส/ใช้ภาชนะร่วมกัน)","ทางการหายใจ","กินหมูดิบ"],1,"ติดต่อผ่านการสัมผัสและภาชนะร่วมกัน"],
+    ["แบคทีเรีย","T. pallidum spp. carateum ก่อโรค Pinta มีลักษณะรอยโรคอย่างไร?",["ฝีหนองลึก","ผื่นแดงตามหน้าและอกแล้วค่อยๆ ซีดไม่มีสี","ตุ่มดอกกะหล่ำ","ตุ่มน้ำริมฝีปาก"],1,"สีผื่นจะค่อยๆ จางลงจนซีด"],
+    ["แบคทีเรีย","แบคทีเรียเกลียวถี่ปลายงอคล้ายตะขอ ก่อโรคฉี่หนูคือ?",["Treponema pallidum","Borrelia burgdorferi","Leptospira interrogans","Vibrio cholerae"],2,"L. interrogans ปนเปื้อนในปัสสาวะหนู"],
+    ["เชื้อรา","ข้อใดจับคู่รูปแบบเชื้อรากับอุณหภูมิการเจริญได้ถูกต้อง?",["Yeast 25°C / Mold 37°C","Yeast 37°C / Mold 25°C","เฉพาะ 37°C","เฉพาะ 25°C"],1,"Yeast เจริญที่ 37°C, Mold ที่ 25°C"],
+    ["เชื้อรา","Dimorphic fungi มีรูปร่างอย่างไรในสิ่งแวดล้อมเทียบกับในร่างกาย?",["สิ่งแวดล้อม Yeast / ร่างกาย Mold","สิ่งแวดล้อม (25°C) Mold / ร่างกาย (37°C) Yeast","Yeast ทั้งคู่","Mold ทั้งคู่"],1,"Mold ที่ 25°C และเปลี่ยนเป็น Yeast ที่ 37°C"],
+    ["เชื้อรา","สารพิษ Aflatoxin เกิดจากเชื้อราสกุลใด และทำลายอวัยวะใด?",["Penicillium / ไต","Aspergillus (A. flavus) / ตับ (มะเร็งตับ)","Candida / ปอด","Cryptococcus / สมอง"],1,"A. flavus สร้าง Aflatoxin ก่อมะเร็งตับ"],
+    ["เชื้อรา","เกณฑ์ตัดสินว่าโรคใดจัดเป็น Superficial Mycoses?",["ลึกถึง Dermis","ไม่พบการอักเสบ อยู่เฉพาะชั้นขี้ไคล/ผม","ปวดบวมแดงรุนแรง","เข้ากระแสเลือด"],1,"ไม่บุกรุกหลอดเลือดจึงไม่อักเสบ"],
+    ["เชื้อรา","ด่างขาวบนหลัง ตรวจ KOH พบ Spaghetti and meatballs เกิดจากเชื้อใด?",["Malassezia furfur (โรคเกลื้อน)","Exophiala werneckii","Trichophyton rubrum","Candida albicans"],0,"โรคเกลื้อนเกิดจาก M. furfur"],
+    ["เชื้อรา","รอยโรคเกลื้อนใต้แสง Wood's light เรืองแสงสีใด?",["ไม่เรืองแสง","เหลืองอ่อน (Yellow-green)","แดงเข้ม","น้ำเงินเข้ม"],1,"เรืองแสงสีเหลืองอ่อน"],
+    ["เชื้อรา","ปมแข็งสีดำเกาะแน่นบนผมศีรษะ รูดไม่ออก เกิดจากเชื้อใด?",["Trichosporon","Piedraia hortai (Black Piedra)","Microsporum","Exophiala"],1,"Black Piedra รูดไม่ออก หวีมีเสียงคลิก"],
+    ["เชื้อรา","ความต่างระหว่าง Black Piedra และ White Piedra คือ?",["ดำรูดง่าย","ดำเกาะแน่นรูดไม่ออก / ขาวเกาะหลวมรูดออกง่าย","ดำจากยีสต์","ขาวทำลายรากผม"],1,"ปมดำแข็งแน่น ปมขาวนุ่มหลวม"],
+    ["เชื้อรา","เชื้อรา Dermatophytes ก่อโรคกลากประกอบด้วย 3 สกุลใด?",["Candida, Cryptococcus, Aspergillus","Trichophyton, Microsporum, Epidermophyton","Malassezia, Exophiala, Trichosporon","Histoplasma, Coccidioides, Sporothrix"],1,"3 สกุลหลักของโรคกลาก"],
+    ["เชื้อรา","สกุลใดก่อโรคกลากได้ทั้งผิวหนัง เส้นผม และเล็บ?",["Trichophyton","Microsporum","Epidermophyton","Malassezia"],0,"Trichophyton ก่อโรคได้ทั้ง 3 แห่ง"],
+    ["เชื้อรา","โรคกลาก Tinea favus (T. schoenleinii) รุนแรงกว่าทั่วไปอย่างไร?",["ปมดำ","ทำลายโคนรากผม ผมร่วงถาวร","ไม่อักเสบ","เล็บหนา"],1,"มีน้ำเหลืองแห้งกรังและทำลายรากผมถาวร"],
+    ["เชื้อรา","ฝ้าขาวในช่องปาก (Oral thrush) หรือตกขาวเกิดจากเชื้อใด?",["Cryptococcus neoformans","Candida albicans","Aspergillus fumigatus","Microsporum canis"],1,"Candida albicans ก่อ Candidiasis"],
+    ["เชื้อรา","Subcutaneous Mycoses เข้าสู่ร่างกายทางใดเป็นหลัก?",["อาหาร","ทางบาดแผลหรือถูกหนาม/เศษไม้ทิ่มแทง","หายใจ","เพศสัมพันธ์"],1,"เข้าทางบาดแผลสู่ชั้นใต้ผิวหนัง"],
+    ["เชื้อรา","คนสวนถูกหนามกุหลาบตำแล้วมีแผลเรียงตามท่อน้ำเหลืองเกิดจาก?",["Chromoblastomycosis","Sporothrix schenckii (Sporotrichosis)","Mycetoma","Candida"],1,"S. schenckii ลุกลามแบบ Lymphocutaneous"],
+    ["เชื้อรา","Systemic Mycoses มีจุดเริ่มต้นการติดเชื้อที่อวัยวะใด?",["ผิวหนัง","ปอด (Pulmonary system)","ลำไส้ใหญ่","ตับ"],1,"เริ่มจากการสูดดมสปอร์เข้าสู่ปอด"],
+    ["เชื้อรา","Histoplasma capsulatum พบในมูลค้างคาว ซ่อนตัวอยู่ในเซลล์ใด?",["เม็ดเลือดแดง","แมกโครเฟจ (Macrophage)","เซลล์ประสาท","เซลล์ตับ"],1,"เป็น Intracellular yeast ใน Macrophage"],
+    ["เชื้อรา","ยีสต์แคปซูลใหญ่ในมูลนกพิราบ ก่อเยื่อหุ้มสมองอักเสบในผู้ป่วยเอดส์คือ?",["Candida","Cryptococcus neoformans","Talaromyces","Aspergillus"],1,"C. neoformans มีแคปซูลขนาดใหญ่"],
+    ["เชื้อรา","น้ำยาใดใช้ย้อมดูวงใสแคปซูลของ Cryptococcus neoformans?",["Gram stain","India Ink","Acid-Fast","Wright's"],1,"India Ink ให้พื้นหลังดำเห็นวงใสแคปซูล"],
+    ["เชื้อรา","ก้อนราในถ้ำปอด (Aspergilloma) เกิดจากสกุลใด?",["Penicillium","Aspergillus","Mucor","Rhizopus"],1,"A. fumigatus ก่อ Fungus ball ในปอด"],
+    ["ไวรัส","กฎเหล็ก 3 ประการของไวรัสคือข้อใด?",["ขนาดใหญ่ มีผนังเซลล์ มี DNA+RNA","ขนาดจิ๋ว, Obligate intracellular, มี DNA หรือ RNA อย่างใดอย่างหนึ่ง","สังเคราะห์อาหารเองได้","เป็นโปรคาริโอต"],1,"ไวรัสต้องอาศัยเซลล์โฮสต์และมีสารพันธุกรรมชนิดเดียว"],
+    ["ไวรัส","ความต่างด้านความทนทานของ Naked vs Enveloped virus คือ?",["Enveloped ทนกว่า","Enveloped มีชั้นไขมันจึงถูกทำลายง่ายด้วยสบู่/แอลกอฮอล์","Naked ทำลายง่ายด้วยสบู่","เท่ากัน"],1,"ชั้นไขมันของ Enveloped virus ละลายด้วยสบู่และแอลกอฮอล์"],
+    ["ไวรัส","เชื้อ HIV ใช้โปรตีน GP120 จับกับตัวรับใดบน T-cell?",["ACE-2","CD4 receptor","Sialic acid","FC receptor"],1,"HIV จับกับ CD4 receptor"],
+    ["ไวรัส","ลำดับ 6 ขั้นตอนการเพิ่มจำนวนของไวรัสข้อใดถูก?",["Penetration -> Attachment","Adsorption -> Penetration -> Uncoating -> Biosynthesis -> Assembly -> Release","Uncoating -> Adsorption","Biosynthesis -> Assembly -> Uncoating"],1,"เริ่มจากเกาะติด เข้าเซลล์ ถอดแคปซิด สังเคราะห์ ประกอบ ปลดปล่อย"],
+    ["ไวรัส","CPE ลักษณะ Giant cell / Multinucleated cell มักพบในไวรัสใด?",["HSV และ Measles virus","Influenza","Hepatitis B","Rotavirus"],0,"ทำให้เซลล์หลอมรวมมีหลายนิวเคลียส"],
+    ["ไวรัส","COVID-19 และ Influenza ติดต่อหลักทางใด?",["Airborne only","ฝอยละออง (Droplets) และการสัมผัส (Contact)","อาหาร","แมลง"],1,"ติดต่อผ่าน Droplets ระยะใกล้และการสัมผัส"]
+  ];
+  return {
+    id: "seed_micro_60",
+    title: "แนวข้อสอบจุลชีววิทยา (60 ข้อ)",
+    desc: "แบคทีเรียวิทยา 35 ข้อ + เชื้อราและไวรัสวิทยา 25 ข้อ พร้อมคำอธิบาย",
+    questions: raw.map((r,i)=>({ id:`m60_${i+1}`, topic:r[0], question:r[1], choices:r[2], answer:r[3], explain:r[4] }))
+  };
+}
+
+function makeSystems40Set(){
+  const raw = [
+    ["ไหลเวียนเลือด","หลอดเลือดชนิดใดมีผนังหนาที่สุดและมีเนื้อเยื่อยืดหยุ่น (Elastic) มากเมื่ออยู่ใกล้หัวใจ?",["Vena Cava","Aorta","Capillary","Venule"],1,"Aorta มีกล้ามเนื้อเรียบและเนื้อเยื่อยืดหยุ่นมากที่สุด"],
+    ["ไหลเวียนเลือด","ผนังกล้ามเนื้อหัวใจ (Myocardium) ของหัวใจห้องใดหนามากที่สุด?",["Right Atrium","Right Ventricle","Left Atrium","Left Ventricle"],3,"Left Ventricle ต้องปั๊มเลือดไปเลี้ยงทั่วร่างกาย"],
+    ["ไหลเวียนเลือด","จุดกำเนิดกระแสไฟฟ้าหลักของหัวใจ (Pacemaker) คือ?",["AV node","SA node","Bundle of His","Purkinje fibers"],1,"SA node อยู่ที่หัวใจห้องบนขวา"],
+    ["ไหลเวียนเลือด","กระแสไฟฟ้าจาก AV node ส่งต่อลงหัวใจห้องล่างผ่านทางใด?",["SA node","Bundle of His","Coronary sinus","Endothelium"],1,"ส่งผ่าน Bundle of His ไปยังหัวใจห้องล่างทั้งสองข้าง"],
+    ["ไหลเวียนเลือด","ลิ้นหัวใจกั้นระหว่างห้องบนขวาและห้องล่างขวาคือ?",["Mitral valve","Tricuspid valve","Aortic valve","Pulmonic valve"],1,"Tricuspid valve กั้นระหว่าง Right Atrium และ Right Ventricle"],
+    ["ไหลเวียนเลือด","หลอดเลือดใดนำเลือดออกซิเจนสูงจากปอดกลับเข้าสู่หัวใจห้องบนซ้าย?",["Superior vena cava","Pulmonary artery","Pulmonary veins","Aorta"],2,"Pulmonary veins นำเลือดแดงกลับจากปอด"],
+    ["ไหลเวียนเลือด","ใน EKG คลื่น P wave แสดงถึงเหตุการณ์ใด?",["Excitation ของ Atria","Excitation ของ Ventricle","Relaxation ของ Ventricle","Relaxation ของ Atria"],0,"P wave คือการกระตุ้นของหัวใจห้องบน"],
+    ["ไหลเวียนเลือด","คลื่น QRS complex ใน EKG แสดงถึงอะไร?",["Excitation ของ Atria อย่างเดียว","Excitation ของ Ventricle ร่วมกับ Relaxation ของ Atria","Relaxation ของ Ventricle","การคลายตัวทั้งหมด"],1,"QRS แสดงการบีบตัวห้องล่างและคลายตัวห้องบน"],
+    ["ไหลเวียนเลือด","ความดัน Systolic pressure คือความดันช่วงใด?",["ต่ำสุดขณะคลายตัว","สูงสุดขณะหัวใจห้องล่างซ้ายหดตัวบีบเลือดออก","ในหลอดเลือดฝอย","ในหลอดเลือดดำใหญ่"],1,"ปกติประมาณ 120 mmHg"],
+    ["ไหลเวียนเลือด","ความดัน Diastolic pressure ในคนปกติมีค่าประมาณเท่าใด?",["120 mmHg","100 mmHg","80 mmHg","15 mmHg"],2,"ปกติประมาณ 80 mmHg"],
+    ["ไหลเวียนเลือด","ความดันเลือดในหลอดเลือดฝอย (Capillary) ลดลงเหลือประมาณเท่าใด?",["120 mmHg","80 mmHg","50 mmHg","10 - 15 mmHg"],3,"เหลือประมาณ 10–15 mmHg"],
+    ["ไหลเวียนเลือด","อวัยวะใดที่หลอดเลือดฝอยเปิดทำงานตลอดเวลา?",["สมองและหัวใจ","แขนขา","ผิวหนังและลำไส้","ตับและไต"],0,"สมองและหัวใจเปิดตลอดเวลา"],
+    ["ไหลเวียนเลือด","การหดตัวของหลอดเลือดและหลอดเลือดฝอยเรียกว่า?",["Vasodilation","Vasoconstriction","Peristalsis","Excitation"],1,"Vasoconstriction คือการหดตัวของหลอดเลือด"],
+    ["ไหลเวียนเลือด","ฮอร์โมน ANF สร้างจากอวัยวะใดและมีผลอย่างไร?",["ตับ เพิ่มความดัน","กล้ามเนื้อหัวใจห้องบน ขยายหลอดเลือดในไตและลดความดัน","ต่อมหมวกไต บีบหลอดเลือด","ตับอ่อน เพิ่มน้ำในสมอง"],1,"ANF ลดความดันเลือดและขยายหลอดเลือดในไต"],
+    ["ย่อยอาหาร","ชั้นผนังท่อทางเดินอาหารจากในสุดไปนอกสุดคือ?",["Serous→Muscular→Submucous→Mucous","Mucous→Submucous→Muscular→Serous","Muscular→Mucous→Submucous→Serous","Submucous→Mucous→Serous→Muscular"],1,"ในสุดคือ Mucous และนอกสุดคือ Serous"],
+    ["ย่อยอาหาร","สันนูนใต้ลิ้นที่ยึดลิ้นกับพื้นช่องปากเรียกว่า?",["Soft palate","Lingual Frenulum","Uvula","Palatine rugae"],1,"Lingual Frenulum อยู่ใต้ลิ้น"],
+    ["ย่อยอาหาร","หลอดอาหาร (Esophagus) ยาวประมาณเท่าใดและอยู่ตำแหน่งใด?",["10–12 cm หน้า Trachea","23–25 cm หลัง Trachea","50 cm ข้าง Trachea","5 ฟุต ใต้กระบังลม"],1,"ยาว 23–25 cm อยู่หลังต่อหลอดลม"],
+    ["ย่อยอาหาร","ชั้นกล้ามเนื้อของกระเพาะอาหารมีความพิเศษอย่างไร?",["มี 1 ชั้น","มี 3 ชั้น (Longitudinal, Circular, Oblique)","ไม่มีกล้ามเนื้อ","มีเฉพาะกล้ามเนื้อลาย"],1,"มีกล้ามเนื้อเรียบ 3 ชั้น"],
+    ["ย่อยอาหาร","สารเมือกมิวซิน (Mucin) ในกระเพาะอาหารมีหน้าที่อย่างไร?",["ย่อยโปรตีนนม","สลายไขมัน","ฤทธิ์ด่าง เคลือบกระเพาะ ลดกรด หล่อลื่นอาหาร","ดูดซึมวิตามิน B12"],2,"ช่วยป้องกันกรดกัดกระเพาะ"],
+    ["ย่อยอาหาร","เอนไซม์เรนนิน (Rennin) พบในวัยใดและทำหน้าที่ใด?",["ผู้ใหญ่ ย่อยแป้ง","ทารกแรกเกิด ย่อยโปรตีนในน้ำนม","ผู้สูงอายุ ย่อยไขมัน","ทุกวัย ย่อย DNA"],1,"พบในทารกแรกเกิดเท่านั้น"],
+    ["ย่อยอาหาร","หากขาด Intrinsic factor จากกระเพาะอาหารจะเกิดภาวะใด?",["แผลกระเพาะ","โลหิตจางเพอร์นิเชียส (Pernicious anemia)","ท้องร่วง","ตับอักเสบ"],1,"ทำให้ดูดซึมวิตามิน B12 ไม่ได้"],
+    ["ย่อยอาหาร","อาหารประเภทใดผ่านออกจากกระเพาะอาหารช้าที่สุด (4–6 ชม.)?",["ของเหลว","คาร์โบไฮเดรต","โปรตีน","ไขมัน"],3,"ไขมันใช้เวลานานที่สุด"],
+    ["ย่อยอาหาร","เอนไซม์ใดเปลี่ยน Trypsinogen ให้เป็น Trypsin?",["Aminopeptidase","Enterokinase","Dipeptidase","Lactase"],1,"Enterokinase จากลำไส้เล็ก"],
+    ["ย่อยอาหาร","สารอาหารใดดูดซึมผ่านระบบน้ำเหลืองบริเวณลำไส้เล็ก?",["น้ำตาลและกรดอะมิโน","วิตามินละลายน้ำ","กรดไขมัน คอเลสเทอรอล วิตามินละลายในไขมัน","เกลือแร่"],2,"ดูดซึมเข้าสู่หลอดน้ำเหลืองฝอย"],
+    ["ย่อยอาหาร","เหล็ก แคลเซียม และแมกนีเซียม ดูดซึมหลักๆ ที่ใด?",["กระเพาะอาหาร","ลำไส้เล็กตอนต้น (Duodenum)","Ileum","ลำไส้ใหญ่"],1,"ดูดซึมหลักที่ Duodenum"],
+    ["ย่อยอาหาร","ฟันแท้ (Permanent teeth) มีจำนวนกี่ซี่?",["20 ซี่","28 ซี่","32 ซี่","36 ซี่"],2,"มีทั้งหมด 32 ซี่"],
+    ["ย่อยอาหาร","ต่อมน้ำลายคู่ใดผลิตน้ำลายมากที่สุด (69%)?",["Parotid","Submandibular","Sublingual","Minor"],1,"Submandibular salivary gland"],
+    ["ย่อยอาหาร","ตับอ่อนอยู่ที่ระดับกระดูกสันหลังใด และหลั่งเอนไซม์ใดบ้าง?",["C1–2","L1–2 หลั่ง Trypsin, Amylase, Lipase, Polypeptidase, Dipeptidase","T5–6","S1–2"],1,"อยู่ระดับ L1–2"],
+    ["สืบพันธุ์","ท่อช่องคลอดทำมุมกี่องศาและบุด้วยเนื้อเยื่อใด?",["30° Simple columnar","45° Cuboidal","60° Stratified squamous","90° Transitional"],2,"ทำมุม 60° บุด้วย Stratified squamous epithelium"],
+    ["สืบพันธุ์","การปฏิสนธิมักเกิดขึ้นที่อวัยวะใด?",["ช่องคลอด","โพรงมดลูก","ปีกมดลูก / ท่อนำไข่ (Uterine tube)","รังไข่"],2,"เกิดที่ Uterine tube"],
+    ["สืบพันธุ์","ตัวอ่อนที่ปฏิสนธิแล้วฝังตัวที่ชั้นใดของมดลูก?",["Myometrium","Endometrium","Perimetrium","Serosa"],1,"ฝังตัวที่ชั้น Endometrium"],
+    ["สืบพันธุ์","รอบเดือนปกติ 28 วัน การตกไข่เกิดวันที่เท่าไร?",["วันที่ 1","วันที่ 7","วันที่ 14","วันที่ 28"],2,"ตกไข่วันที่ 14"],
+    ["สืบพันธุ์","การมีประจำเดือนเกิดจากการสลายตัวของอะไร?",["เซลล์รังไข่","เยื่อบุโพรงมดลูกชั้น Endometrium","Myometrium","ต่อมน้ำนม"],1,"การหลุดลอกของ Endometrium"],
+    ["สืบพันธุ์","วัยหมดประจำเดือนเรียกว่าอะไร และเกิดอายุประมาณเท่าไร?",["Puberty (11–14)","Menopause (45–50 ปี)","Ovulation (20–25)","Secretory (30–35)"],1,"Menopause อายุ 45–50 ปี"],
+    ["สืบพันธุ์","รอบประจำเดือนแบ่งเป็นกี่ระยะ?",["2 ระยะ","3 ระยะ (Menstrual, Proliferative, Secretory)","4 ระยะ","5 ระยะ"],1,"แบ่งออกเป็น 3 ระยะ"],
+    ["สืบพันธุ์","ลักษณะเฉพาะทางจุลกายวิภาคของลานนมและหัวนมคือ?",["มีต่อมเหงื่อมาก","ไม่มีต่อมเหงื่อและไม่มีรูขุมขน","ไม่มีเม็ดสี","เป็นกล้ามเนื้อลายทั้งหมด"],1,"No sweat gland and hair follicle"],
+    ["สืบพันธุ์","ท่อขดในอัณฑะที่สร้างเซลล์อสุจิคือ?",["Epididymis","Seminiferous tubules","Vas deferens","Ejaculatory duct"],1,"Seminiferous tubules สร้างอสุจิ"],
+    ["สืบพันธุ์","เนื้อเยื่อยืดขยายในองคชาติประกอบด้วย?",["Corpora cavernosa 2 และ Corpus spongiosum 1","อย่างละ 1 และ 2","Spongiosum 3","Cavernosa 4"],0,"Corpora cavernosa 2 อัน และ Corpus spongiosum 1 อัน"],
+    ["สืบพันธุ์","ฮอร์โมน FSH ถูกหลั่งมาจากต่อมใด?",["ต่อมหมวกไต","ต่อมใต้สมอง (Pituitary gland)","ไทรอยด์","รังไข่"],1,"หลั่งจาก Pituitary gland"],
+    ["สืบพันธุ์","กล้ามเนื้ออุ้งเชิงกรานผู้หญิงประกอบด้วย 3 มัดใด?",["Biceps, Triceps, Deltoid","Levator ani, Sphincter vaginae, Sphincter ani","Gluteus, Soleus, Rectus","Myocardium, Endocardium, Pericardium"],1,"Levator ani, Sphincter vaginae, Sphincter ani"]
+  ];
+  return {
+    id: "seed_systems_40",
+    title: "ระบบไหลเวียนเลือด ย่อยอาหาร สืบพันธุ์ (40 ข้อ)",
+    desc: "ไหลเวียนเลือด 14 ข้อ + ย่อยอาหาร 14 ข้อ + สืบพันธุ์ 12 ข้อ",
+    questions: raw.map((r,i)=>({ id:`s40_${i+1}`, topic:r[0], question:r[1], choices:r[2], answer:r[3], explain:r[4] }))
+  };
+}
+
+const DEFAULT_DB = () => ({
+  dark: false,
+  sets: [makeMicro60Set(), makeSystems40Set()],
+  reviewBank: [],
+  history: [],
+  schedule: [
+    {id:"sc1",day:"จันทร์",time:"19:00–20:30",task:"อ่านชีตแบคทีเรียวิทยา + จดสรุป",done:false},
+    {id:"sc2",day:"อังคาร",time:"19:00–20:30",task:"ฝึกทำข้อสอบจุลชีววิทยา 30 ข้อ",done:false},
+    {id:"sc3",day:"พุธ",time:"19:00–20:30",task:"ทบทวนระบบไหลเวียนเลือด & EKG",done:false},
+    {id:"sc4",day:"พฤหัสบดี",time:"19:00–20:30",task:"ทบทวนระบบย่อยอาหาร & สืบพันธุ์",done:false},
+    {id:"sc5",day:"ศุกร์",time:"19:00–20:00",task:"เก็บตกคลังเก็บทบทวน + แฟลชการ์ด",done:false}
+  ],
+  reader: { text:"วางบทความ สรุปเลกเชอร์ หรือเนื้อหาที่คุณต้องการอ่านที่นี่ แล้วปรับสีกระดาษถนอมสายตาหรือกดปุ่มฟังเสียงอ่านออกเสียงได้เลยค่ะ", paper:"sepia", fontSize:16 },
+  pomo: { mode:"focus", focusMins:25, breakMins:5, remaining:1500, running:false },
+  flight: { airline:"ExamLab Air", from:"CNX", to:"BKK", mins:60, active:false, stamps:["CNX → BKK"] }
+});
+
+let db = DEFAULT_DB();
+let route = "home";
+let quiz = null;
+let sheetState = { setId:null, hideAns:false, topic:"ทั้งหมด" };
+let flashState = { setId:null, idx:0, flipped:false };
+let syncTimer = null;
+
+function normalizeDb(raw){
+  const def = DEFAULT_DB();
+  if(raw && Array.isArray(raw.sets)){
+    return {
+      ...def, ...raw,
+      reader: { ...def.reader, ...(raw.reader||{}) },
+      pomo:   { ...def.pomo,   ...(raw.pomo||{}) },
+      flight: { ...def.flight, ...(raw.flight||{}), stamps: (raw.flight && raw.flight.stamps) || def.flight.stamps }
+    };
+  }
+  return def;
+}
+
+function loadLocal(){
+  try{ return normalizeDb(JSON.parse(localStorage.getItem(dbKey()))); }catch(e){ return DEFAULT_DB(); }
+}
+
+async function loadUserData(){
+  db = loadLocal();
+  if(!currentUser) return;
+  try{
+    const snap = await getDoc(doc(firestore, "users", currentUser.uid));
+    if(snap.exists()){
+      db = normalizeDb(snap.data());
+      localStorage.setItem(dbKey(), JSON.stringify(db));
+    } else {
+      await setDoc(doc(firestore, "users", currentUser.uid), db, { merge: true });
+    }
+  }catch(e){
+    console.warn("Firestore load fallback to local:", e);
+  }
+}
+
+function save(){
+  try{ localStorage.setItem(dbKey(), JSON.stringify(db)); }catch(e){}
+  if(!currentUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async()=>{
+    try{
+      await setDoc(doc(firestore, "users", currentUser.uid), db, { merge: true });
+    }catch(e){
+      console.warn("Firestore sync failed:", e);
+    }
+  }, 500);
+}
+
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+function fmtSec(s){
+  s = Math.max(0, Math.floor(s));
+  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+function toggleDark(){
+  db.dark = !db.dark;
+  document.body.classList.toggle("dark", db.dark);
+  save();
+}
+function go(r){
+  route = r;
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Navigation ---------- */
+const TABS = [
+  ["home","🏠 หน้าแรก"],
+  ["sheet","📝 ชีตจด"],
+  ["review","🗂 คลังเก็บ"],
+  ["flight","✈️ บินอ่าน"],
+  ["schedule","📅 ตารางอ่าน"],
+  ["reader","📖 มุมอ่าน"],
+  ["import","➕ นำเข้า"]
+];
+function renderNav(){
+  $("#nav").innerHTML = TABS.map(([id,label])=>`<button class="${route===id?"active":""}" onclick="go('${id}')">${label}</button>`).join("");
+}
+
+/* ---------- Pomodoro ---------- */
+function renderPomo(){
+  $("#pomo-clock").textContent = fmtSec(db.pomo.remaining);
+  $("#pomo-btn").textContent = db.pomo.running ? "หยุด" : "เริ่ม";
+}
+function togglePomo(){
+  const p = db.pomo;
+  p.running = !p.running;
+  if(p.running) p.endAt = Date.now() + p.remaining*1000;
+  save(); renderPomo();
+}
+function resetPomo(){
+  db.pomo.running = false;
+  db.flight.active = false;
+  db.pomo.remaining = (db.pomo.mode==="focus"?db.pomo.focusMins:db.pomo.breakMins)*60;
+  save(); renderPomo();
+  if(route==="flight") render();
+}
+setInterval(()=>{
+  if(!currentUser || !db.pomo.running) return;
+  if(!db.pomo.endAt) db.pomo.endAt = Date.now() + db.pomo.remaining*1000;
+  db.pomo.remaining = Math.max(0, Math.round((db.pomo.endAt - Date.now())/1000));
+  if(db.pomo.remaining <= 0){
+    db.pomo.running = false;
+    if(db.flight.active){
+      db.flight.active = false;
+      db.flight.stamps.push(db.flight.from + " → " + db.flight.to);
+      toast(`ถึงปลายทาง ${db.flight.to} แล้ว! ประทับตราพาสปอร์ตเรียบร้อย`);
+    } else {
+      toast("ครบเวลาแล้ว! สลับโหมดเรียบร้อย");
+    }
+    db.pomo.mode = db.pomo.mode === "focus" ? "break" : "focus";
+    db.pomo.remaining = (db.pomo.mode === "focus" ? db.pomo.focusMins : db.pomo.breakMins) * 60;
+    save(); renderPomo(); render();
+    return;
+  }
+  save();
+  renderPomo();
+  updateFlightLive();
+}, 1000);
+
+/* ---------- Pages ---------- */
+function homePage(){
+  const totalQ = db.sets.reduce((n,s)=>n+s.questions.length,0);
+  const doneCnt = db.history.length;
+  return `
+    <main class="wrap">
+      <div class="y2k-hero">
+        <div>
+          <div class="y2k-stickers">
+            <span class="stk">🎀 Today's Study</span>
+            <span class="stk alt">${esc(currentUser.name)}</span>
+            <span class="stk soft">✨ Y2K Pink Edition</span>
+          </div>
+          <h1>ExamLab <span style="color:var(--accent)">Pro</span></h1>
+          <p class="sub" style="margin:0">พื้นที่เตรียมสอบและอ่านหนังสือสไตล์ Scrapbook สีชมพูพาสเทล — เลือกชุดข้อสอบเพื่อเริ่มได้ทันที</p>
+        </div>
+        <button class="btn primary" onclick="startQuickRandom()">🎲 สุ่มสอบรวมด่วน 15 ข้อ</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="k">ชุดข้อสอบทั้งหมด</div><div class="v">${db.sets.length}</div></div>
+        <div class="stat"><div class="k">คำถามพร้อมฝึก</div><div class="v">${totalQ}</div></div>
+        <div class="stat"><div class="k">คลังเก็บทบทวน</div><div class="v">${db.reviewBank.length}</div></div>
+        <div class="stat"><div class="k">ครั้งที่ฝึกจบแล้ว</div><div class="v">${doneCnt}</div></div>
+      </div>
+      <div class="grid">
+        ${db.sets.map(s=>`
+          <div class="card">
+            <div class="between"><span class="tag">${s.questions.length} ข้อ</span></div>
+            <h3 style="margin:10px 0 6px">${esc(s.title)}</h3>
+            <p class="tiny" style="margin:0 0 14px">${esc(s.desc||"")}</p>
+            <div class="row">
+              <button class="btn primary small" onclick="startQuiz('${s.id}')">▶ เริ่มสอบ</button>
+              <button class="btn soft small" onclick="openSheet('${s.id}')">📝 ชีตจด</button>
+              <button class="btn small" onclick="openFlash('${s.id}')">🃏 แฟลชการ์ด</button>
+            </div>
+          </div>`).join("")}
+      </div>
+    </main>`;
+}
+
+/* ---------- Quiz ---------- */
+function startQuiz(setId){
+  const s = db.sets.find(x=>x.id===setId);
+  if(!s || !s.questions.length) return toast("ไม่พบข้อสอบในชุดนี้");
+  quiz = { title:s.title, qs:s.questions.slice(), idx:0, ans:{}, flags:{}, startAt:Date.now() };
+  go("quiz");
+}
+function startQuickRandom(){
+  const pool = db.sets.flatMap(s=>s.questions);
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  quiz = { title:"สุ่มสอบรวมด่วน 15 ข้อ", qs:pool.slice(0,15), idx:0, ans:{}, flags:{}, startAt:Date.now() };
+  go("quiz");
+}
+function quizPage(){
+  if(!quiz) return homePage();
+  const q = quiz.qs[quiz.idx];
+  const sel = quiz.ans[q.id];
+  return `
+    <main class="wrap">
+      <div class="between" style="margin-bottom:12px">
+        <div>
+          <span class="tag">${esc(q.topic||"ทั่วไป")}</span>
+          <h2 style="margin:6px 0 0">${esc(quiz.title)}</h2>
+        </div>
+        <div class="row">
+          <button class="btn small ${quiz.flags[q.id]?"soft":""}" onclick="toggleFlag('${q.id}')">${quiz.flags[q.id]?"🚩 ปักธงแล้ว":"🏳 ปักธง"}</button>
+          <button class="btn primary small" onclick="submitQuiz()">ส่งคำตอบ</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="tiny" style="margin-bottom:8px">ข้อ ${quiz.idx+1} / ${quiz.qs.length}</div>
+        <h3 style="margin:0 0 16px;line-height:1.5">${esc(q.question)}</h3>
+        <div class="stack">
+          ${q.choices.map((c,i)=>`
+            <button class="choice ${sel===i?"sel":""}" onclick="pickChoice('${q.id}',${i})">
+              <span class="badge">${LETTERS[i]}</span>
+              <span>${esc(c)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="between" style="margin-top:18px">
+          <button class="btn" ${quiz.idx===0?"disabled":""} onclick="quiz.idx--;render()">← ก่อนหน้า</button>
+          <button class="btn primary" onclick="${quiz.idx<quiz.qs.length-1?"quiz.idx++;render()":"submitQuiz()"}">${quiz.idx<quiz.qs.length-1?"ข้อถัดไป →":"ตรวจคำตอบ"}</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tiny" style="margin-bottom:8px">กระดานเลือกข้อ</div>
+        <div class="palette">
+          ${quiz.qs.map((x,i)=>`<button class="pdot ${quiz.ans[x.id]!==undefined?"ans":""} ${quiz.flags[x.id]?"flag":""} ${i===quiz.idx?"cur":""}" onclick="quiz.idx=${i};render()">${i+1}</button>`).join("")}
+        </div>
+      </div>
+    </main>`;
+}
+function pickChoice(qid,i){ quiz.ans[qid]=i; render(); }
+function toggleFlag(qid){ quiz.flags[qid]=!quiz.flags[qid]; render(); }
+function submitQuiz(){
+  let score = 0;
+  quiz.qs.forEach(q=>{
+    if(quiz.ans[q.id] === q.answer) score++;
+    else if(!db.reviewBank.includes(q.id)) db.reviewBank.push(q.id);
+  });
+  quiz.score = score;
+  db.history.unshift({ title:quiz.title, score, total:quiz.qs.length, at:new Date().toLocaleString("th-TH") });
+  save();
+  go("result");
+}
+function resultPage(){
+  if(!quiz) return homePage();
+  const pct = Math.round((quiz.score/quiz.qs.length)*100);
+  return `
+    <main class="wrap">
+      <div class="card" style="text-align:center;margin-bottom:18px">
+        <span class="tag">สรุปผลคะแนน</span>
+        <h1 style="font-size:44px;margin:10px 0;color:var(--accent)">${quiz.score} / ${quiz.qs.length} (${pct}%)</h1>
+        <p class="sub">ข้อที่ยังไม่แม่นถูกบันทึกลงใน <b>คลังเก็บทบทวน</b> ให้แล้วค่ะ</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" onclick="go('home')">กลับหน้าแรก</button>
+          <button class="btn soft" onclick="go('review')">เปิดคลังเก็บทบทวน</button>
+        </div>
+      </div>
+      <div class="stack">
+        ${quiz.qs.map((q,i)=>{
+          const ok = quiz.ans[q.id]===q.answer;
+          return `<div class="sheet-card">
+            <div class="between"><b>${i+1}. ${esc(q.question)}</b><span class="tag">${ok?"✓ ถูกต้อง":"เก็บไว้ทบทวน"}</span></div>
+            <div class="sheet-a"><b>เฉลย:</b> ${LETTERS[q.answer]}. ${esc(q.choices[q.answer])}<br><span class="tiny">${esc(q.explain||"")}</span></div>
+          </div>`;
+        }).join("")}
+      </div>
+    </main>`;
+}
+
+/* ---------- Q&A Sheet ---------- */
+function openSheet(setId){
+  sheetState = { setId, hideAns:false, topic:"ทั้งหมด" };
+  go("sheet");
+}
+function sheetPage(){
+  if(!sheetState.setId && db.sets[0]) sheetState.setId = db.sets[0].id;
+  const s = db.sets.find(x=>x.id===sheetState.setId) || db.sets[0];
+  if(!s) return `<main class="wrap"><div class="card">ยังไม่มีชุดข้อสอบ</div></main>`;
+  const topics = ["ทั้งหมด", ...new Set(s.questions.map(q=>q.topic||"ทั่วไป"))];
+  const list = s.questions.filter(q=>sheetState.topic==="ทั้งหมด" || (q.topic||"ทั่วไป")===sheetState.topic);
+  return `
+    <main class="wrap">
+      <div class="between no-print">
+        <div>
+          <h1>📝 ชีตจดลงกระดาษ</h1>
+          <p class="sub">เรียงเป็นคู่ คำถาม → คำตอบ + คำอธิบาย เหมาะสำหรับจดลงสมุดหรือพิมพ์</p>
+        </div>
+        <div class="row">
+          <button class="btn soft small" onclick="sheetState.hideAns=!sheetState.hideAns;render()">${sheetState.hideAns?"👁 แสดงคำตอบ":"🙈 ซ่อนคำตอบ"}</button>
+          <button class="btn small" onclick="copySheetText()">📋 คัดลอก</button>
+          <button class="btn primary small" onclick="window.print()">🖨 พิมพ์ / PDF</button>
+        </div>
+      </div>
+      <div class="card no-print" style="margin-bottom:14px">
+        <div class="row">
+          <select class="select" style="flex:1;min-width:200px" onchange="sheetState.setId=this.value;sheetState.topic='ทั้งหมด';render()">
+            ${db.sets.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.title)} (${x.questions.length})</option>`).join("")}
+          </select>
+          <select class="select" style="width:180px" onchange="sheetState.topic=this.value;render()">
+            ${topics.map(t=>`<option value="${esc(t)}" ${t===sheetState.topic?"selected":""}>${esc(t)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="stack">
+        ${list.map((q,i)=>`
+          <div class="sheet-card">
+            <div class="tiny" style="margin-bottom:4px">${esc(q.topic||"ทั่วไป")}</div>
+            <b>${i+1}. ${esc(q.question)}</b>
+            ${sheetState.hideAns ? "" : `<div class="sheet-a"><b>คำตอบ:</b> ${LETTERS[q.answer]}. ${esc(q.choices[q.answer])}${q.explain?`<br><span class="tiny">คำอธิบาย: ${esc(q.explain)}</span>`:""}</div>`}
+          </div>`).join("")}
+      </div>
+    </main>`;
+}
+function copySheetText(){
+  const s = db.sets.find(x=>x.id===sheetState.setId) || db.sets[0];
+  const txt = s.questions.map((q,i)=>`${i+1}. ${q.question}\nตอบ: ${LETTERS[q.answer]}. ${q.choices[q.answer]}\n`).join("\n");
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand("copy"); document.body.removeChild(ta);
+  toast("คัดลอกชีตทั้งหมดเรียบร้อยแล้ว!");
+}
+
+/* ---------- Flashcards ---------- */
+function openFlash(setId){
+  flashState = { setId, idx:0, flipped:false };
+  go("flash");
+}
+function flashPage(){
+  const s = db.sets.find(x=>x.id===flashState.setId) || db.sets[0];
+  if(!s || !s.questions.length) return homePage();
+  const q = s.questions[flashState.idx % s.questions.length];
+  return `
+    <main class="wrap">
+      <div class="between" style="margin-bottom:14px">
+        <div><h1>🃏 แฟลชการ์ด</h1><p class="sub">${esc(s.title)} · ใบที่ ${flashState.idx+1} / ${s.questions.length}</p></div>
+        <button class="btn small" onclick="go('home')">← กลับหน้าแรก</button>
+      </div>
+      <div class="flash-box" onclick="flashState.flipped=!flashState.flipped;render()">
+        <div>
+          <span class="tag">${flashState.flipped?"คำตอบ":"คำถาม"} · แตะเพื่อพลิก</span>
+          <h2 style="margin:14px 0 0;line-height:1.5">${flashState.flipped ? `${LETTERS[q.answer]}. ${esc(q.choices[q.answer])}` : esc(q.question)}</h2>
+          ${flashState.flipped && q.explain ? `<p class="sub" style="margin-top:10px">${esc(q.explain)}</p>` : ""}
+        </div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn" onclick="flashState.idx=(flashState.idx-1+${s.questions.length})%${s.questions.length};flashState.flipped=false;render()">← ก่อนหน้า</button>
+        <button class="btn primary" onclick="flashState.idx=(flashState.idx+1)%${s.questions.length};flashState.flipped=false;render()">ถัดไป →</button>
+      </div>
+    </main>`;
+}
+
+/* ---------- Review Bank ---------- */
+function reviewPage(){
+  const allQ = db.sets.flatMap(s=>s.questions);
+  const items = db.reviewBank.map(id=>allQ.find(q=>q.id===id)).filter(Boolean);
+  return `
+    <main class="wrap">
+      <h1>🗂 คลังเก็บทบทวน (${items.length})</h1>
+      <p class="sub">รวมข้อที่เก็บไว้ทบทวนซ้ำเพื่อความแม่นยำ</p>
+      <div class="stack">
+        ${items.length ? items.map((q,i)=>`
+          <div class="sheet-card">
+            <b>${i+1}. ${esc(q.question)}</b>
+            <div class="sheet-a"><b>คำตอบ:</b> ${LETTERS[q.answer]}. ${esc(q.choices[q.answer])}</div>
+            <button class="btn small" style="margin-top:10px" onclick="removeReviewItem('${q.id}')">นำออกจากคลังเก็บ</button>
+          </div>`).join("") : `<div class="card"><p class="sub" style="margin:0">ยังไม่มีรายการในคลังเก็บทบทวน ยอดเยี่ยมมากค่ะ!</p></div>`}
+      </div>
+    </main>`;
+}
+function removeReviewItem(id){
+  db.reviewBank = db.reviewBank.filter(x=>x!==id);
+  save();
+  toast("นำออกจากคลังเก็บแล้ว");
+  render();
+}
+
+/* ---------- Flight Study Mode ---------- */
+function airportOpts(sel){
+  return Object.entries(AIRPORTS).map(([k,pt])=>`<option value="${k}" ${sel===k?"selected":""}>${k} · ${pt.name}</option>`).join("");
+}
+function calcFlightInfo(fromCode, toCode){
+  const a = AIRPORTS[fromCode], b = AIRPORTS[toCode];
+  if(!a || !b || fromCode === toCode) return { km:0, mins:30 };
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;
+  const km = Math.round(2 * R * Math.asin(Math.sqrt(h)));
+  const mins = Math.max(25, Math.round((km / 850) * 60 + 25));
+  return { km, mins };
+}
+function flightGeo(a,b){ return { mx:(a.x+b.x)/2, my:Math.min(a.y,b.y)-45 }; }
+function flightProgress(){
+  const f=db.flight;
+  if(!f.active) return 0;
+  const total=Math.max(1,(Number(f.mins)||60)*60);
+  return Math.min(1,Math.max(0,(total-db.pomo.remaining)/total));
+}
+function planePos(a,b,t){
+  const {mx,my}=flightGeo(a,b);
+  const u=1-t;
+  const x=u*u*a.x+2*u*t*mx+t*t*b.x;
+  const y=u*u*a.y+2*u*t*my+t*t*b.y;
+  const dx=2*u*(mx-a.x)+2*t*(b.x-mx);
+  const dy=2*u*(my-a.y)+2*t*(b.y-my);
+  return {x,y,ang:Math.atan2(dy,dx)*180/Math.PI+90};
+}
+function planeTf(p){ return `translate(${p.x} ${p.y}) rotate(${p.ang}) scale(1.25) translate(-12 -12)`; }
+
+function flightPage(){
+  const f=db.flight;
+  const a=AIRPORTS[f.from]||AIRPORTS.CNX, b=AIRPORTS[f.to]||AIRPORTS.BKK;
+  const info=calcFlightInfo(f.from, f.to);
+  if(!f.active && info.mins && !f.manualMins) f.mins = info.mins;
+  const {mx,my}=flightGeo(a,b);
+  const prog=flightProgress(), p=planePos(a,b,prog);
+  const left=f.active?db.pomo.remaining:f.mins*60;
+  const pct=Math.round(prog*100);
+  return `
+    <main class="wrap">
+      <h1>✈️ โหมดบินอ่านหนังสือ</h1>
+      <p class="sub">คำนวณเวลาบินอ้างอิงตามระยะทางจริงระหว่างสนามบิน · ปรับเปลี่ยนเองได้ตามต้องการ</p>
+
+      <div class="fp-pass" style="margin-bottom:16px">
+        <div class="fp-main">
+          <div class="fp-label">${esc(f.airline)} · ระยะทางประมาณ ${info.km.toLocaleString()} กม.</div>
+          <div class="fp-route">
+            <div><div class="fp-code">${f.from}</div><div class="fp-city">${a.name}</div></div>
+            <div class="fp-line"><svg width="22" height="22" viewBox="0 0 24 24"><path d="${PLANE_D}"/></svg></div>
+            <div style="text-align:right"><div class="fp-code">${f.to}</div><div class="fp-city">${b.name}</div></div>
+          </div>
+          <div class="fp-meta">
+            <div><label class="fp-label">สายการบิน</label>
+              <input class="input" value="${esc(f.airline)}" onchange="db.flight.airline=this.value;save();render()"></div>
+            <div><label class="fp-label">ต้นทาง</label>
+              <select class="select" onchange="setFlightPoint('from',this.value)">${airportOpts(f.from)}</select></div>
+            <div><label class="fp-label">ปลายทาง</label>
+              <select class="select" onchange="setFlightPoint('to',this.value)">${airportOpts(f.to)}</select></div>
+            <div style="max-width:125px"><label class="fp-label">เวลาบิน (นาที)</label>
+              <input type="number" class="input" value="${f.mins}" ${f.active?"disabled":""}
+                onchange="db.flight.mins=Math.max(1,Number(this.value)||60);db.flight.manualMins=true;save();render()"></div>
+          </div>
+        </div>
+        <div class="fp-stub">
+          <div class="fp-label">เวลาที่เหลือ</div>
+          <div class="fp-time" id="flight-timer">${fmtSec(left)}</div>
+          <div class="fp-status" id="flight-status">${f.active?`กำลังบิน · ${pct}%`:`เวลาจริง ~${Math.floor(info.mins/60)} ชม. ${info.mins%60} นาที`}</div>
+          <div class="fp-bar"><i id="flight-bar" style="width:${pct}%"></i></div>
+          <div style="margin-top:16px">
+            ${f.active
+              ? `<button class="btn soft" onclick="cancelFlight()">ยกเลิกเที่ยวบิน</button>`
+              : `<button class="btn primary" onclick="startFlightTimer()">เริ่มบิน</button>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 840 340" style="width:100%;height:auto;border-radius:12px;background:var(--surface-2)">
+          <ellipse cx="420" cy="170" rx="390" ry="145" fill="none" stroke="var(--line)" stroke-dasharray="2 6"/>
+          <path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>
+          <path id="route-done" d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"
+            pathLength="1" stroke-dasharray="${prog} 1"/>
+          ${Object.entries(AIRPORTS).map(([k,pt])=>{
+            const on=k===f.from||k===f.to;
+            return `<g style="cursor:pointer" onclick="pickAirport('${k}')">
+              <circle cx="${pt.x}" cy="${pt.y}" r="${on?7:4.5}" fill="${on?"var(--surface)":"var(--line)"}" stroke="${on?"var(--accent)":"none"}" stroke-width="3"/>
+              <text x="${pt.x+12}" y="${pt.y+4}" fill="currentColor" font-size="12" font-weight="${on?600:400}" opacity="${on?1:.6}">${k}</text></g>`;
+          }).join("")}
+          <g id="plane" transform="${planeTf(p)}"><path d="${PLANE_D}" fill="var(--accent)"/></g>
+        </svg>
+        <div class="tiny" style="margin-top:8px">แตะจุดสนามบินบนแผนที่เพื่อเปลี่ยนปลายทางได้ทันที</div>
+        <div class="fp-label" style="margin-top:16px">พาสปอร์ตสะสมตราประทับ</div>
+        <div class="fp-stamps">
+          ${f.stamps.length
+            ? f.stamps.map(st=>`<span class="fp-stamp">🛂 ${esc(st)}</span>`).join("")
+            : `<span class="fp-empty">ยังไม่มีตราประทับ บินให้ครบเที่ยวเพื่อสะสม</span>`}
+        </div>
+      </div>
+    </main>`;
+}
+function updateFlightLive(){
+  const f=db.flight, pr=flightProgress();
+  const ft=$("#flight-timer"); if(ft) ft.textContent=fmtSec(f.active ? db.pomo.remaining : f.mins*60);
+  const st=$("#flight-status"); if(st && f.active) st.textContent=`กำลังบิน · ${Math.round(pr*100)}%`;
+  const bar=$("#flight-bar"); if(bar) bar.style.width=Math.round(pr*100)+"%";
+  const rd=$("#route-done"); if(rd) rd.setAttribute("stroke-dasharray",`${pr} 1`);
+  const pl=$("#plane");
+  if(pl){
+    const a=AIRPORTS[f.from]||AIRPORTS.CNX, b=AIRPORTS[f.to]||AIRPORTS.BKK;
+    pl.setAttribute("transform",planeTf(planePos(a,b,pr)));
+  }
+}
+function setFlightPoint(side, code){
+  db.flight[side] = code;
+  const info = calcFlightInfo(db.flight.from, db.flight.to);
+  if(info.mins){
+    db.flight.mins = info.mins;
+    db.flight.manualMins = false;
+  }
+  save();
+  render();
+}
+function pickAirport(code){
+  if(code === db.flight.from) return toast("เลือกปลายทางอื่นที่ไม่ซ้ำกับต้นทางนะคะ");
+  db.flight.to = code;
+  const info = calcFlightInfo(db.flight.from, db.flight.to);
+  if(info.mins){
+    db.flight.mins = info.mins;
+    db.flight.manualMins = false;
+  }
+  save();
+  toast(`เปลี่ยนปลายทางเป็น ${code} (${AIRPORTS[code].name}) · ~${info.km.toLocaleString()} กม. (${info.mins} นาที)`);
+  render();
+}
+function cancelFlight(){
+  db.flight.active = false; db.pomo.running = false; save(); renderPomo(); render(); toast("ยกเลิกเที่ยวบินแล้ว");
+}
+function startFlightTimer(){
+  const f = db.flight;
+  f.active = true;
+  db.pomo.mode = "focus";
+  db.pomo.focusMins = Math.max(1, Number(f.mins)||60);
+  db.pomo.remaining = db.pomo.focusMins * 60;
+  db.pomo.running = true;
+  db.pomo.endAt = Date.now() + db.pomo.remaining*1000;
+  save(); renderPomo(); render();
+  toast(`เริ่มเที่ยวบิน ${f.from} → ${f.to} (${f.mins} นาที) แล้ว!`);
+}
+
+/* ---------- Schedule ---------- */
+function schedulePage(){
+  return `
+    <main class="wrap">
+      <div class="between">
+        <div><h1>📅 ตารางอ่านหนังสือ</h1><p class="sub">วางแผนอ่านหนังสือรายสัปดาห์และติ๊กเช็กความคืบหน้า</p></div>
+        <button class="btn soft" onclick="autoSchedule()">✨ จัดตารางแนะนำอัตโนมัติ</button>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="row">
+          <select id="sc-day" class="select" style="width:130px">${["จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์","อาทิตย์"].map(d=>`<option>${d}</option>`).join("")}</select>
+          <input id="sc-time" class="input" style="width:150px" placeholder="19:00–20:30" value="19:00–20:30">
+          <input id="sc-task" class="input" style="flex:1;min-width:180px" placeholder="ระบุวิชาหรือกิจกรรม...">
+          <button class="btn primary" onclick="addSchedule()">เพิ่ม</button>
+        </div>
+      </div>
+      <div class="stack">
+        ${db.schedule.map(it=>`
+          <div class="sheet-card between">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+              <input type="checkbox" ${it.done?"checked":""} onchange="toggleSchedule('${it.id}')">
+              <span style="${it.done?"text-decoration:line-through;opacity:.6":""}"><b>${esc(it.day)}</b> · ${esc(it.time)} — ${esc(it.task)}</span>
+            </label>
+            <button class="btn small" onclick="delSchedule('${it.id}')">ลบ</button>
+          </div>`).join("")}
+      </div>
+    </main>`;
+}
+function addSchedule(){
+  const task = ($("#sc-task").value||"").trim();
+  if(!task) return toast("กรุณากรอกกิจกรรมก่อนนะคะ");
+  db.schedule.push({ id:"sc_"+Date.now(), day:$("#sc-day").value, time:$("#sc-time").value||"19:00–20:00", task, done:false });
+  save(); render();
+}
+function toggleSchedule(id){
+  const it = db.schedule.find(x=>x.id===id); if(it) it.done = !it.done; save(); render();
+}
+function delSchedule(id){
+  db.schedule = db.schedule.filter(x=>x.id!==id); save(); render();
+}
+function autoSchedule(){
+  db.schedule = DEFAULT_DB().schedule;
+  save(); toast("จัดตารางแนะนำให้เรียบร้อยแล้ว!"); render();
+}
+
+/* ---------- Reader ---------- */
+function readerPage(){
+  const r = db.reader;
+  const cls = r.paper==="sepia"?"paper-sepia":r.paper==="dark"?"paper-dark":"paper-white";
+  return `
+    <main class="wrap">
+      <div class="between">
+        <div><h1>📖 มุมอ่านหนังสือ</h1><p class="sub">วางบทความยาวๆ ปรับโหมดกระดาษถนอมสายตา และฟังเสียงอ่านได้</p></div>
+        <div class="row">
+          <button class="btn small" onclick="db.reader.paper='white';save();render()">ขาว</button>
+          <button class="btn small" onclick="db.reader.paper='sepia';save();render()">Sepia</button>
+          <button class="btn small" onclick="db.reader.paper='dark';save();render()">มืด</button>
+          <button class="btn soft small" onclick="speakReader()">🔊 ฟังเสียงอ่าน</button>
+          <button class="btn small" onclick="speechSynthesis.cancel()">⏹ หยุด</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <textarea class="textarea" onchange="db.reader.text=this.value;save();render()" placeholder="วางข้อความที่ต้องการอ่านที่นี่...">${esc(r.text)}</textarea>
+      </div>
+      <div class="card ${cls}" style="font-size:${r.fontSize}px;line-height:1.9;white-space:pre-wrap">${esc(r.text)}</div>
+    </main>`;
+}
+function speakReader(){
+  if(!("speechSynthesis" in window)) return toast("เบราว์เซอร์ไม่รองรับเสียงอ่านค่ะ");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(db.reader.text);
+  u.lang = "th-TH";
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Import ---------- */
+function importPage(){
+  return `
+    <main class="wrap">
+      <h1>➕ นำเข้าชุดข้อสอบใหม่</h1>
+      <p class="sub">วางข้อสอบจาก Word / แชท ในรูปแบบที่มี ก. ข. ค. ง. และบรรทัด "เฉลย:"</p>
+      <div class="card stack">
+        <input id="imp-title" class="input" placeholder="ชื่อชุดข้อสอบ เช่น สรุปเภสัชวิทยา 20 ข้อ">
+        <textarea id="imp-text" class="textarea" style="min-height:220px" placeholder="1. คำถาม...\nก. ตัวเลือก 1\nข. ตัวเลือก 2\nค. ตัวเลือก 3\nง. ตัวเลือก 4\nเฉลย: ข. ..."></textarea>
+        <button class="btn primary" onclick="parseAndImport()">แปลงและสร้างชุดข้อสอบ</button>
+      </div>
+    </main>`;
+}
+function parseAndImport(){
+  const title = ($("#imp-title").value||"").trim() || "ชุดข้อสอบใหม่";
+  const txt = ($("#imp-text").value||"").replace(/\r/g,"").trim();
+  const blocks = txt.split(/\n(?=\d+[\.\)]\s)/);
+  const qs = [];
+  blocks.forEach((b,idx)=>{
+    const lines = b.split("\n").map(l=>l.trim()).filter(Boolean);
+    if(lines.length < 5) return;
+    const question = lines[0].replace(/^\d+[\.\)]\s*/,"");
+    const choices = [];
+    let answer = -1, explain = "";
+    lines.slice(1).forEach(l=>{
+      if(/^[กขคง][\.\)]/.test(l)) choices.push(l.replace(/^[กขคง][\.\)]\s*/,""));
+      else if(/^เฉลย/.test(l)){
+        const m = l.match(/เฉลย\s*[:：]?\s*([กขคง])/);
+        if(m) answer = LETTERS.indexOf(m[1]);
+      } else if(/^คำอธิบาย/.test(l)){
+        explain = l.replace(/^คำอธิบาย\s*[:：]?\s*/,"");
+      }
+    });
+    if(choices.length === 4 && answer >= 0)
+      qs.push({ id:`imp_${Date.now()}_${idx}`, topic:"นำเข้าเอง", question, choices, answer, explain });
+  });
+  if(!qs.length) return toast("ไม่พบรูปแบบข้อสอบที่ถูกต้องค่ะ (ต้องมี ก-ง และบรรทัด เฉลย: ข.)");
+  db.sets.unshift({ id:"set_"+Date.now(), title, desc:`นำเข้าเมื่อ ${new Date().toLocaleDateString("th-TH")}`, questions:qs });
+  save(); toast(`นำเข้าสำเร็จ ${qs.length} ข้อ!`); go("home");
+}
+
+/* Expose handlers for inline onclick / onchange / onsubmit in module scope */
+Object.assign(window, {
+  go, toggleDark, togglePomo, resetPomo, logout, handleAuth,
+  startQuiz, startQuickRandom, openSheet, openFlash,
+  toggleFlag, submitQuiz, pickChoice, copySheetText,
+  removeReviewItem, setFlightPoint, pickAirport, cancelFlight, startFlightTimer,
+  addSchedule, toggleSchedule, delSchedule, autoSchedule,
+  speakReader, parseAndImport, render
+});
+
+/* ---------- Main Render ---------- */
+function render(){
+  if(!currentUser){
+    $("#topbar").style.display = "none";
+    document.body.classList.toggle("dark", db.dark);
+    $("#app").innerHTML = authPage();
+    return;
+  }
+  $("#topbar").style.display = "block";
+  $("#user-display").textContent = "👤 " + currentUser.name;
+  renderNav();
+  renderPomo();
+  document.body.classList.toggle("dark", db.dark);
+  const pages = { home:homePage, quiz:quizPage, result:resultPage, sheet:sheetPage, flash:flashPage, review:reviewPage, flight:flightPage, schedule:schedulePage, reader:readerPage, import:importPage };
+  $("#app").innerHTML = (pages[route] || homePage)();
+}
+
+onAuthStateChanged(auth, async(user)=>{
+  if(user){
+    currentUser = {
+      uid: user.uid,
+      email: user.email,
+      name: user.displayName || (user.email ? user.email.split("@")[0] : "ผู้ใช้")
+    };
+    await loadUserData();
+  } else {
+    currentUser = null;
+    db = DEFAULT_DB();
+  }
+  render();
+});
